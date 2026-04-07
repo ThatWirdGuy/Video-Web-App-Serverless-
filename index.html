@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orange Tube</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0f0f0f;--surface:#1a1a1a;--surface2:#222;--surface3:#2a2a2a;
+    --border:#2e2e2e;--text:#e8e8e8;--muted:#888;--accent:#ff4444;
+    --accent2:#ff6b35;--card-h:195px;--sidebar-w:240px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+  /* TOP NAV */
+  nav{position:sticky;top:0;z-index:100;height:56px;background:rgba(15,15,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:16px}
+  .nav-logo{display:flex;align-items:center;gap:6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;color:#fff;text-decoration:none;white-space:nowrap}
+  .logo-icon{width:28px;height:20px;background:var(--accent);border-radius:5px;display:flex;align-items:center;justify-content:center}
+  .logo-icon::after{content:'';border:6px solid transparent;border-left:10px solid #fff;margin-left:3px}
+  .search-bar{flex:1;max-width:580px;margin:0 auto;display:flex;gap:0}
+  .search-bar input{flex:1;background:var(--surface);border:1px solid var(--border);border-right:none;border-radius:20px 0 0 20px;padding:8px 16px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+  .search-bar input:focus{border-color:#555}
+  .search-bar button{background:var(--surface2);border:1px solid var(--border);border-left:none;border-radius:0 20px 20px 0;padding:8px 16px;cursor:pointer;color:var(--muted);transition:color .2s}
+  .search-bar button:hover{color:var(--text)}
+  .nav-actions{display:flex;gap:8px;align-items:center;margin-left:auto}
+  .btn-upload{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 14px;border-radius:20px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s;font-family:'DM Sans',sans-serif}
+  .btn-upload:hover{background:var(--surface3)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;cursor:pointer}
+
+  /* LAYOUT */
+  .shell{display:flex;min-height:calc(100vh - 56px)}
+
+  /* SIDEBAR */
+  aside{width:var(--sidebar-w);flex-shrink:0;padding:12px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;scrollbar-width:none}
+  aside::-webkit-scrollbar{display:none}
+  .side-item{display:flex;align-items:center;gap:16px;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;margin:2px 8px;text-decoration:none}
+  .side-item:hover,.side-item.active{background:var(--surface2);color:var(--text)}
+  .side-item.active{font-weight:500}
+  .side-icon{width:20px;height:20px;flex-shrink:0;opacity:.7}
+  .side-section{padding:8px 24px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-top:12px}
+  .side-divider{height:1px;background:var(--border);margin:12px 0}
+
+  /* MAIN */
+  main{flex:1;min-width:0;padding:24px}
+
+  /* FILTER CHIPS */
+  .chips{display:flex;gap:8px;margin-bottom:24px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'DM Sans',sans-serif}
+  .chip:hover{background:var(--surface3)}
+  .chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+  /* VIDEO GRID */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+
+  /* VIDEO CARD */
+  .card{cursor:pointer;border-radius:10px;overflow:hidden;transition:transform .2s}
+  .card:hover{transform:translateY(-2px)}
+  .thumb{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--surface2)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+  .card:hover .thumb img{transform:scale(1.03)}
+  .duration{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.85);color:#fff;font-size:11px;padding:2px 5px;border-radius:4px;font-weight:500}
+  .card-info{padding:10px 0 4px;display:flex;gap:10px}
+  .ch-avatar{width:34px;height:34px;border-radius:50%;flex-shrink:0;object-fit:cover}
+  .ch-avatar-fallback{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff}
+  .card-meta{flex:1;min-width:0}
+  .card-title{font-size:14px;font-weight:500;line-height:1.35;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-sub{font-size:12px;color:var(--muted);line-height:1.6}
+  .card-sub a{color:var(--muted);text-decoration:none}
+  .card-sub a:hover{color:var(--text)}
+
+  /* VIDEO PLAYER PAGE */
+  .player-page{display:none;flex-direction:column}
+  .player-page.open{display:flex}
+  .home-page{display:grid}
+  .home-page.hidden{display:none}
+
+  .player-layout{display:flex;gap:24px;align-items:flex-start}
+  .player-main{flex:1;min-width:0}
+  .player-sidebar{width:380px;flex-shrink:0}
+
+  .video-wrap{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;position:relative}
+  .video-wrap video,.video-placeholder{width:100%;height:100%;object-fit:cover;display:block}
+  .video-placeholder{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a1a,#0d0d0d)}
+  .play-big{width:72px;height:72px;background:rgba(255,255,255,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+  .play-big:hover{background:rgba(255,255,255,.2)}
+  .play-big::after{content:'';border:14px solid transparent;border-left:22px solid #fff;margin-left:6px}
+
+  .video-title-h{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin:16px 0 10px;line-height:1.3}
+  .video-actions{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .action-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 14px;border-radius:20px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s;font-family:'DM Sans',sans-serif}
+  .action-btn:hover{background:var(--surface3)}
+  .action-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .action-btn.primary:hover{background:#e03030}
+  .views-date{font-size:13px;color:var(--muted);margin-bottom:16px}
+
+  .channel-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:16px}
+  .ch-info{flex:1}
+  .ch-name{font-weight:500;font-size:14px}
+  .ch-subs{font-size:12px;color:var(--muted)}
+  .sub-btn{background:var(--text);color:var(--bg);border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s;font-family:'DM Sans',sans-serif}
+  .sub-btn:hover{opacity:.85}
+  .sub-btn.subscribed{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+
+  .desc-box{background:var(--surface);border-radius:10px;padding:14px;font-size:13px;line-height:1.7;color:var(--muted);cursor:pointer}
+  .desc-box p{color:var(--text);font-weight:500;margin-bottom:4px;font-size:14px}
+
+  /* COMMENTS */
+  .comments{margin-top:24px}
+  .comments h3{font-size:16px;font-weight:500;margin-bottom:16px}
+  .comment-input{display:flex;gap:10px;margin-bottom:20px}
+  .comment-input input{flex:1;background:transparent;border:none;border-bottom:1px solid var(--border);padding:8px 0;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none}
+  .comment-input input:focus{border-color:#555}
+  .comment{display:flex;gap:10px;margin-bottom:18px}
+  .comment-body{flex:1}
+  .comment-author{font-size:13px;font-weight:500;margin-bottom:3px}
+  .comment-text{font-size:13px;color:var(--muted);line-height:1.6}
+  .comment-actions{display:flex;gap:12px;margin-top:6px}
+  .comment-actions span{font-size:12px;color:#555;cursor:pointer;transition:color .2s}
+  .comment-actions span:hover{color:var(--muted)}
+
+  /* UP NEXT */
+  .up-next-title{font-size:15px;font-weight:500;margin-bottom:14px}
+  .mini-card{display:flex;gap:8px;cursor:pointer;padding:6px;border-radius:8px;transition:background .15s;margin-bottom:8px}
+  .mini-card:hover{background:var(--surface)}
+  .mini-thumb{width:160px;flex-shrink:0;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--surface2)}
+  .mini-thumb img{width:100%;height:100%;object-fit:cover}
+  .mini-meta{flex:1;min-width:0;padding:2px 0}
+  .mini-title{font-size:13px;font-weight:500;line-height:1.35;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mini-sub{font-size:11px;color:var(--muted)}
+
+  /* BACK BTN */
+  .back-btn{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:0 0 16px;font-family:'DM Sans',sans-serif;transition:color .2s}
+  .back-btn:hover{color:var(--text)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface3);color:var(--text);padding:10px 20px;border-radius:24px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;border:1px solid var(--border)}
+  .toast.show{opacity:1}
+
+  @media(max-width:900px){
+    aside{display:none}
+    .player-layout{flex-direction:column}
+    .player-sidebar{width:100%}
+  }
+  @media(max-width:600px){
+    .grid{grid-template-columns:1fr}
+    .search-bar{max-width:none}
+    main{padding:16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showHome();return false">
+    <div class="logo-icon"></div>Orange Tube
+  </a>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search" onkeydown="if(event.key==='Enter')doSearch()">
+    <button onclick="doSearch()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-upload" onclick="toast('Upload coming soon!')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload
+    </button>
+    <div class="avatar" onclick="toast('Sign in coming soon!')">U</div>
+  </div>
+</nav>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <a class="side-item active" href="#" onclick="showHome();return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </a>
+    <a class="side-item" href="#" onclick="toast('Shorts coming soon!');return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+      Shorts
+    </a>
+    <a class="side-item" href="#" onclick="toast('Subscriptions coming soon!');return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+      Subscriptions
+    </a>
+    <div class="side-divider"></div>
+    <div class="side-section">You</div>
+    <a class="side-item" href="#" onclick="toast('Library coming soon!');return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+      Library
+    </a>
+    <a class="side-item" href="#" onclick="toast('History coming soon!');return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v4l5-5-5-5v4z"/></svg>
+      History
+    </a>
+    <div class="side-divider"></div>
+    <div class="side-section">Explore</div>
+    <a class="side-item" href="#" onclick="filterChip('Trending');return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+      Trending
+    </a>
+    <a class="side-item" href="#" onclick="filterChip('Gaming');return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5S16.33 15 15.5 15zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5S19.33 12 18.5 12z"/></svg>
+      Gaming
+    </a>
+    <a class="side-item" href="#" onclick="filterChip('Music');return false">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      Music
+    </a>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HOME PAGE -->
+    <div class="home-page" id="homePage">
+      <div class="chips" id="chips">
+        <button class="chip active" onclick="filterChip('All')">All</button>
+        <button class="chip" onclick="filterChip('Trending')">Trending</button>
+        <button class="chip" onclick="filterChip('Music')">Music</button>
+        <button class="chip" onclick="filterChip('Gaming')">Gaming</button>
+        <button class="chip" onclick="filterChip('Tech')">Tech</button>
+        <button class="chip" onclick="filterChip('Science')">Science</button>
+        <button class="chip" onclick="filterChip('Cooking')">Cooking</button>
+        <button class="chip" onclick="filterChip('Travel')">Travel</button>
+        <button class="chip" onclick="filterChip('Sports')">Sports</button>
+        <button class="chip" onclick="filterChip('Comedy')">Comedy</button>
+      </div>
+      <div class="grid" id="videoGrid"></div>
+    </div>
+
+    <!-- PLAYER PAGE -->
+    <div class="player-page" id="playerPage">
+      <button class="back-btn" onclick="showHome()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <div class="player-layout">
+        <div class="player-main">
+          <div class="video-wrap" id="videoWrap">
+            <div class="video-placeholder">
+              <div class="play-big" onclick="toast('Playing…')"></div>
+            </div>
+          </div>
+          <h1 class="video-title-h" id="vTitle"></h1>
+          <div class="views-date" id="vMeta"></div>
+          <div class="video-actions" id="vActions"></div>
+          <div class="channel-row" id="vChannel"></div>
+          <div class="desc-box" id="vDesc" onclick="this.style.whiteSpace=this.style.whiteSpace?'':'pre-wrap'">
+            <p>Description</p>
+          </div>
+          <div class="comments">
+            <h3 id="commentCount"></h3>
+            <div class="comment-input">
+              <div class="avatar" style="width:32px;height:32px;font-size:12px">U</div>
+              <input type="text" placeholder="Add a comment…" onkeydown="if(event.key==='Enter')addComment(this)">
+            </div>
+            <div id="commentsList"></div>
+          </div>
+        </div>
+        <div class="player-sidebar">
+          <div class="up-next-title">Up Next</div>
+          <div id="upNext"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+const COLORS=['#e74c3c','#3498db','#2ecc71','#9b59b6','#f39c12','#1abc9c','#e67e22','#e91e63'];
+const CHANNEL_COLORS=['#ff4444','#4488ff','#44cc88','#cc44ff','#ff8844','#44ccff','#ffcc44','#ff4488'];
+
+const videos=[
+  {id:1,title:"How Large Language Models Actually Work - A Deep Dive",channel:"AI Explained",avatar:"AE",color:"#3498db",views:"2.4M",age:"3 months ago",duration:"18:42",category:"Tech",thumb:"https://picsum.photos/seed/ai1/640/360",desc:"In this video we explore the inner workings of large language models — from tokenization to attention mechanisms and training at scale.\n\nTopics covered:\n• Transformers architecture\n• Attention is all you need\n• RLHF and fine-tuning\n• What comes next\n\nSubscribe for weekly deep dives.",likes:"94K",comments:[]},
+  {id:2,title:"Cooking Perfect Pasta Every Single Time — Italian Chef Secrets",channel:"Cucina Vera",avatar:"CV",color:"#e74c3c",views:"8.1M",age:"1 year ago",duration:"12:05",category:"Cooking",thumb:"https://picsum.photos/seed/pasta2/640/360",desc:"Chef Marco reveals the tricks Italian grandmothers have used for generations. From the right salt ratio to nailing al dente texture.",likes:"310K",comments:[]},
+  {id:3,title:"Elden Ring — All Secret Bosses You Missed (2024 Edition)",channel:"GameLore",avatar:"GL",color:"#9b59b6",views:"5.2M",age:"6 months ago",duration:"41:17",category:"Gaming",thumb:"https://picsum.photos/seed/game3/640/360",desc:"A complete guide to every hidden boss in Elden Ring. Don't enter the final area without watching this.",likes:"218K",comments:[]},
+  {id:4,title:"Tokyo in 4K — Walking the Streets at Golden Hour",channel:"WanderLens",avatar:"WL",color:"#f39c12",views:"1.9M",age:"2 months ago",duration:"22:33",category:"Travel",thumb:"https://picsum.photos/seed/tokyo4/640/360",desc:"Walking from Shinjuku to Shibuya as the sun sets over Tokyo. Pure ambient footage, no commentary.",likes:"72K",comments:[]},
+  {id:5,title:"Taylor Swift — Midnight Rain (Live at Eras Tour)",channel:"SwiftUpdates",avatar:"SU",color:"#e91e63",views:"44M",age:"8 months ago",duration:"4:11",category:"Music",thumb:"https://picsum.photos/seed/music5/640/360",desc:"Fan recording from the Eras Tour. Incredible energy from the crowd. This is why she's the greatest live performer of our generation.",likes:"1.8M",comments:[]},
+  {id:6,title:"James Webb Telescope Just Changed Everything We Know",channel:"CosmosNow",avatar:"CN",color:"#1abc9c",views:"12M",age:"5 months ago",duration:"15:58",category:"Science",thumb:"https://picsum.photos/seed/space6/640/360",desc:"New JWST images reveal galaxies from 13 billion years ago. We break down what this means for cosmology and the Hubble tension.",likes:"452K",comments:[]},
+  {id:7,title:"Stand-Up Special Highlights — 'No Filter' Tour",channel:"LaughTrack",avatar:"LT",color:"#ff8844",views:"3.3M",age:"4 months ago",duration:"7:44",category:"Comedy",thumb:"https://picsum.photos/seed/comedy7/640/360",desc:"Best moments from the 'No Filter' stand-up tour. Absolutely unhinged material from start to finish.",likes:"130K",comments:[]},
+  {id:8,title:"Premier League Top 50 Goals This Season",channel:"FootyHighlights",avatar:"FH",color:"#44cc88",views:"18M",age:"2 weeks ago",duration:"28:20",category:"Sports",thumb:"https://picsum.photos/seed/sport8/640/360",desc:"Every jaw-dropping strike from the 2024-25 Premier League season ranked and analyzed.",likes:"620K",comments:[]},
+  {id:9,title:"I Built a Functioning CPU on a Breadboard",channel:"TechTinkerer",avatar:"TT",color:"#44ccff",views:"890K",age:"7 months ago",duration:"34:01",category:"Tech",thumb:"https://picsum.photos/seed/cpu9/640/360",desc:"From logic gates to a 4-bit adder to a fully programmable CPU — built entirely from discrete transistors. No cheating.",likes:"67K",comments:[]},
+  {id:10,title:"Bali on a Budget — 14 Days for $800",channel:"WanderLens",avatar:"WL",color:"#f39c12",views:"2.7M",age:"11 months ago",duration:"19:55",category:"Travel",thumb:"https://picsum.photos/seed/bali10/640/360",desc:"My complete itinerary for 14 days in Bali including accommodation, food, transport, and hidden gems.",likes:"98K",comments:[]},
+  {id:11,title:"Minecraft Speedrun World Record — Any% Glitchless",channel:"GameLore",avatar:"GL",color:"#9b59b6",views:"31M",age:"3 weeks ago",duration:"8:12",category:"Gaming",thumb:"https://picsum.photos/seed/mc11/640/360",desc:"New world record set live on stream. Watch the split-second decisions that made history.",likes:"940K",comments:[]},
+  {id:12,title:"How the Universe Will End — 5 Theories",channel:"CosmosNow",avatar:"CN",color:"#1abc9c",views:"6.4M",age:"1 year ago",duration:"25:43",category:"Science",thumb:"https://picsum.photos/seed/univ12/640/360",desc:"From Heat Death to the Big Rip to Vacuum Decay — we rank and explore every current theory about the end of everything.",likes:"290K",comments:[]},
+];
+
+const seedComments={
+  default:[
+    {author:"Alex M.",text:"This is genuinely one of the best videos I've seen this year. Sharing with everyone.",color:"#3498db"},
+    {author:"Priya K.",text:"The production quality here is insane. Keep it up!",color:"#e91e63"},
+    {author:"Sam W.",text:"Came for 5 minutes, stayed for the whole thing. Zero regrets.",color:"#2ecc71"},
+  ]
+};
+
+let activeChip='All';
+let currentVideo=null;
+let subStates={};
+let likeStates={};
+
+function renderGrid(vids){
+  const grid=document.getElementById('videoGrid');
+  grid.innerHTML=vids.map(v=>`
+    <div class="card" onclick="playVideo(${v.id})">
+      <div class="thumb">
+        <img src="${v.thumb}" alt="${v.title}" loading="lazy">
+        <span class="duration">${v.duration}</span>
+      </div>
+      <div class="card-info">
+        <div class="ch-avatar-fallback" style="background:${v.color}">${v.avatar}</div>
+        <div class="card-meta">
+          <div class="card-title">${v.title}</div>
+          <div class="card-sub"><a href="#" onclick="return false">${v.channel}</a><br>${v.views} views · ${v.age}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterChip(cat){
+  activeChip=cat;
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.classList.toggle('active',c.textContent===cat);
+  });
+  const filtered=cat==='All'?videos:videos.filter(v=>v.category===cat);
+  renderGrid(filtered);
+  showHome();
+}
+
+function doSearch(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  if(!q)return filterChip('All');
+  const res=videos.filter(v=>v.title.toLowerCase().includes(q)||v.channel.toLowerCase().includes(q)||v.category.toLowerCase().includes(q));
+  renderGrid(res.length?res:videos);
+  if(!res.length)toast('No results — showing all videos');
+  showHome();
+}
+
+function playVideo(id){
+  const v=videos.find(x=>x.id===id);
+  if(!v)return;
+  currentVideo=v;
+  if(!v.comments.length)v.comments=[...seedComments.default];
+  document.getElementById('homePage').classList.add('hidden');
+  const pp=document.getElementById('playerPage');
+  pp.classList.add('open');
+  window.scrollTo(0,0);
+
+  document.getElementById('vTitle').textContent=v.title;
+  document.getElementById('vMeta').textContent=`${v.views} views · ${v.age}`;
+
+  const liked=likeStates[id];
+  document.getElementById('vActions').innerHTML=`
+    <button class="action-btn${liked?' primary':''}" onclick="toggleLike(${id})">${liked?'👍 Liked':'👍 '+v.likes}</button>
+    <button class="action-btn" onclick="toast('Disliked!')">👎</button>
+    <button class="action-btn" onclick="toast('Link copied!')">🔗 Share</button>
+    <button class="action-btn" onclick="toast('Saved to Watch Later!')">+ Save</button>
+  `;
+
+  const subbed=subStates[v.channel];
+  document.getElementById('vChannel').innerHTML=`
+    <div class="ch-avatar-fallback" style="background:${v.color};width:42px;height:42px;font-size:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex-shrink:0">${v.avatar}</div>
+    <div class="ch-info">
+      <div class="ch-name">${v.channel}</div>
+      <div class="ch-subs">${(Math.random()*4+0.5).toFixed(1)}M subscribers</div>
+    </div>
+    <button class="sub-btn${subbed?' subscribed':''}" onclick="toggleSub('${v.channel}',this)">${subbed?'✓ Subscribed':'Subscribe'}</button>
+  `;
+
+  document.getElementById('vDesc').innerHTML=`<p>Description</p><span style="font-size:13px">${v.desc.replace(/\n/g,'<br>')}</span>`;
+  document.getElementById('commentCount').textContent=`${v.comments.length + 247} Comments`;
+  renderComments(v);
+
+  const others=videos.filter(x=>x.id!==id);
+  document.getElementById('upNext').innerHTML=others.slice(0,8).map(u=>`
+    <div class="mini-card" onclick="playVideo(${u.id})">
+      <div class="mini-thumb"><img src="${u.thumb}" alt="${u.title}" loading="lazy"></div>
+      <div class="mini-meta">
+        <div class="mini-title">${u.title}</div>
+        <div class="mini-sub">${u.channel}<br>${u.views} · ${u.age}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderComments(v){
+  document.getElementById('commentsList').innerHTML=v.comments.map(c=>`
+    <div class="comment">
+      <div class="ch-avatar-fallback" style="background:${c.color};width:34px;height:34px;font-size:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex-shrink:0">${c.author.split(' ').map(x=>x[0]).join('')}</div>
+      <div class="comment-body">
+        <div class="comment-author">${c.author}</div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-actions">
+          <span onclick="toast('Liked comment!')">👍 Like</span>
+          <span onclick="toast('Reply coming soon!')">Reply</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addComment(input){
+  if(!input.value.trim()||!currentVideo)return;
+  currentVideo.comments.unshift({author:'You',text:input.value.trim(),color:'#ff4444'});
+  input.value='';
+  renderComments(currentVideo);
+  document.getElementById('commentCount').textContent=`${currentVideo.comments.length+247} Comments`;
+  toast('Comment posted!');
+}
+
+function toggleSub(ch,btn){
+  subStates[ch]=!subStates[ch];
+  btn.textContent=subStates[ch]?'✓ Subscribed':'Subscribe';
+  btn.classList.toggle('subscribed',subStates[ch]);
+  toast(subStates[ch]?`Subscribed to ${ch}`:`Unsubscribed from ${ch}`);
+}
+
+function toggleLike(id){
+  likeStates[id]=!likeStates[id];
+  playVideo(id);
+}
+
+function showHome(){
+  document.getElementById('homePage').classList.remove('hidden');
+  document.getElementById('playerPage').classList.remove('open');
+  currentVideo=null;
+}
+
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toastEl');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// Init
+renderGrid(videos);
+</script>
+</body>
+</html>
